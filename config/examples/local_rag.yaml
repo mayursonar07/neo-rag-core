@@ -1,0 +1,50 @@
+# Local RAG configuration using HuggingFace and Ollama
+
+ingestion:
+  loaders: ["pdf", "txt", "markdown"]
+  preprocessing:
+    remove_noise: true
+    normalize: true
+
+chunking:
+  strategy: "recursive"
+  params:
+    chunk_size: 512
+    overlap: 50
+
+# Local HuggingFace embeddings
+embeddings:
+  provider: "local"
+  model: "sentence-transformers/all-MiniLM-L6-v2"
+  batch_size: 32
+  dimensions: 384
+
+# FAISS for local storage
+vector_store:
+  type: "faiss"
+  index_name: "rag_local"
+  persist_directory: "./vector_store"
+
+# Semantic retrieval
+retrieval:
+  strategy: "semantic"
+  top_k: 5
+
+# No reranking for speed
+reranking:
+  enabled: false
+
+# Local Ollama generation
+generation:
+  llm:
+    provider: "ollama"
+    model: "llama2"  # or "mistral", "phi", etc.
+    temperature: 0.7
+    max_tokens: 1000
+  prompts:
+    system: "You are a helpful assistant. Answer based on the context provided."
+    include_sources: true
+
+logging:
+  level: "INFO"
+  console_output: true

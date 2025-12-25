@@ -1,0 +1,141 @@
+# RAG-Core Default Configuration
+
+# Document Ingestion Settings
+ingestion:
+  loaders: ["pdf", "docx", "txt", "html", "markdown"]
+  ocr:
+    enabled: false
+    backend: "tesseract"  # Options: tesseract, easyocr
+    languages: ["eng"]
+  preprocessing:
+    remove_noise: true
+    normalize: true
+    extract_metadata: true
+    min_text_length: 50
+
+# Chunking Strategy
+chunking:
+  strategy: "semantic"  # Options: fixed, semantic, recursive, sliding_window
+  params:
+    chunk_size: 512
+    overlap: 50
+    respect_boundaries: true
+    separators: ["\n\n", "\n", ". ", " "]
+
+# Embedding Configuration
+embeddings:
+  provider: "openai"  # Options: openai, cohere, huggingface, local
+  model: "text-embedding-3-small"
+  batch_size: 100
+  cache_enabled: true
+  cache_dir: ".cache/embeddings"
+  dimensions: 1536  # Model-specific
+
+# Vector Store Configuration
+vector_store:
+  type: "faiss"  # Options: faiss, meilisearch, pinecone, weaviate, qdrant
+  index_name: "rag_documents"
+  persist_directory: "./vector_store"
+  hybrid_search:
+    enabled: false
+    keyword_weight: 0.3
+    semantic_weight: 0.7
+  similarity_metric: "cosine"  # Options: cosine, euclidean, dot_product
+
+# Retrieval Strategy
+retrieval:
+  strategy: "semantic"  # Options: semantic, keyword, hybrid, mmr, parent_child
+  top_k: 5
+  score_threshold: 0.0
+  mmr:
+    lambda_mult: 0.5  # Diversity parameter (0=max diversity, 1=max relevance)
+    fetch_k: 20
+  parent_child:
+    enabled: false
+    parent_chunk_size: 2048
+    child_chunk_size: 512
+
+# Query Processing
+query_processing:
+  expand: false
+  expansion_method: "synonym"  # Options: synonym, llm
+  rewrite: false
+  rewrite_model: "gpt-3.5-turbo"
+  multi_query:
+    enabled: false
+    num_queries: 3
+    model: "gpt-3.5-turbo"
+
+# Reranking Configuration
+reranking:
+  enabled: false
+  model: "cross-encoder/ms-marco-MiniLM-L-12-v2"
+  provider: "huggingface"  # Options: huggingface, cohere
+  top_n: 3
+  filters:
+    min_score: 0.0
+    max_results: 10
+
+# LLM Generation Configuration
+generation:
+  llm:
+    provider: "openai"  # Options: openai, anthropic, ollama
+    model: "gpt-4"
+    temperature: 0.7
+    max_tokens: 1000
+    streaming: false
+    timeout: 60
+  prompts:
+    system: |
+      You are a helpful AI assistant. Answer questions based on the provided context.
+      If you cannot answer from the context, say so clearly.
+    user_template: |
+      Context:
+      {context}
+      
+      Question: {question}
+      
+      Answer:
+    include_sources: true
+  response:
+    format: "markdown"  # Options: markdown, plain, json
+    max_length: 2000
+
+# Evaluation & Monitoring
+evaluation:
+  enabled: false
+  metrics:
+    retrieval: ["precision", "recall", "mrr", "ndcg"]
+    generation: ["faithfulness", "relevance", "coherence"]
+  auto_eval: false
+  sample_rate: 0.1  # Evaluate 10% of queries
+
+# Logging Configuration
+logging:
+  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  output: "logs/rag_core.log"
+  format: "json"  # Options: json, text
+  rotation: "10 MB"
+  retention: "30 days"
+  console_output: true
+
+# Performance & Resource Management
+performance:
+  async_enabled: true
+  max_workers: 4
+  batch_processing: true
+  memory_efficient: true
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+  retry:
+    max_attempts: 3
+    backoff_factor: 2
+    timeout: 30
+
+# Security
+security:
+  sanitize_inputs: true
+  max_query_length: 1000
+  max_file_size: "10 MB"
+  allowed_file_types: [".pdf", ".docx", ".txt", ".html", ".md", ".csv", ".json"]
